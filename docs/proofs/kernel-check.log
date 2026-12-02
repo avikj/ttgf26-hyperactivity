@@ -1,15 +1,14 @@
-# bash test/exhaustive/kernel_check.sh <hyperactivity checkout>   (2026-12-01, cold run: no cached forms/computing objects in the store)
-# kernel: build/cubical built from avikj/hyperactivity src/ identical to current main d8306d23 (git tree of src/ 94d86f95, Makefile blob d858ba26)
-# store:  root 82283ee9 = hyperactivity main's root bfd3635a (main @ d8306d23) plus exactly one line (lib/silicon/tt-tapeout.hypercubical -> module e767cc3b). The full log below is the COLD run against this root.
-#         Final branch head ee47748a (tt7116-proof-module) has store/ROOT/root e2e8b94f = 82283ee9 with only the docs/kg-index.json line replaced (index regenerated to list tt-tapeout).
-#         Re-run against root e2e8b94f (same kernel binary, warm cache, so 0 interaction steps shown): 985 passed, 0 failed, module e767cc3b unchanged, postulates 0. The modules the proof imports (lib/silicon/{inet,graph,arith,clock,physics}) have the same hashes in main's root bfd3635a, 82283ee9 and e2e8b94f.
-#         Hyperactivity main has since moved (599e8681, store-only commits); this log was not re-run against it. Merging the hyperactivity PR needs a re-root on top of the new main root.
+# bash test/exhaustive/kernel_check.sh <hyperactivity checkout>   (2026-12-02, cold run: no cached forms/computing objects in the store)
+# kernel: build/cubical built from avikj/hyperactivity src/ identical to main 599e8681 (git tree of src/ 94d86f95, Makefile blob d858ba26; the five main commits after d8306d23 change only store/)
+# store:  root c7bb29cd = hyperactivity main's root 10b03e1b (main @ 599e8681) plus lib/silicon/tt-tapeout.hypercubical -> module e767cc3b, and the docs/kg-index.json line pointing at the index that now lists it.
+#         This is store/ROOT/root on branch tt7116-proof-module-v2 @ b8f296b9 (based on main 599e8681).
+#         The modules the proof imports (lib/silicon/{inet,graph,arith,clock,physics}): lib/silicon/arith changed on main since d8306d23; the check below was run against main's current arith.
 kernel source: git tree of src/ = 94d86f95c05c1acb566ddaeed71b4427650a2af3; build/cubical sha256 916fe26635b94c03
-store root:    82283ee9878129e91c5e7745eab851b4242b505fd1f14dd5b11e8e224e981d67   module: e767cc3b7b3e8c27f650b37d5e1b6f8fd13f2fc90d383a05debc0ee7649b8983
+store root:    c7bb29cd4c7403cd87cedf0861ec7f4047db83a9e7552327a6f02683a37c055d   module: e767cc3b7b3e8c27f650b37d5e1b6f8fd13f2fc90d383a05debc0ee7649b8983
 proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 e90dbe0efcd3539c  (109 definitions)
 
 == kernel check (the file is loaded in place of the store's copy of lib/silicon/tt-tapeout.hypercubical)
-985 passed, 0 failed; 112094675 interaction steps performed; 665877 cells live; 17969 payloads live
+985 passed, 0 failed; 112073106 interaction steps performed; 665773 cells live; 17959 payloads live
 
 == trusted surface: every postulate and primitive in scope
     dfix (primitive, tick)
@@ -41,6 +40,6 @@ proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 e90dbe0efcd3539c  
     FAIL: checks hx-tt-opt-conflict-prunes
 981 passed, 4 failed; 206456 interaction steps performed; 10987 cells live; 135 payloads live
 
-real	0m22.450s
-user	0m20.680s
-sys	0m1.276s
+real	0m32.188s
+user	0m21.374s
+sys	0m3.448s

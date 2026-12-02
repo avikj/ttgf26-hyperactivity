@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kernel check of docs/proofs/hx-tt-tapeout.hypercubical with the hyperactivity checker.
 # Usage (repo root): bash test/exhaustive/kernel_check.sh /path/to/hyperactivity
-#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module @ ee47748a or later),
+#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module-v2 @ b8f296b9 or later),
 #   which supplies the kernel (src/) and lib/silicon/inet.hypercubical that the module imports.
 # Prints the pass/fail count, the trusted surface (#trusted), and a negative control (a corrupted gate must fail).
 set -euo pipefail

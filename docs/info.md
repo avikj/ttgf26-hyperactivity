@@ -12,7 +12,7 @@ The four engines share one 16-byte register file, one 8-bit data bus and one 16-
 
 Three kinds of evidence appear in this table. They are not interchangeable:
 
-- **Kernel-proved**: a checker (the Hyperactivity cubical kernel, 0 postulates) accepted a proof that the gate netlist equals its written specification for every input. The module in this repo is [`docs/proofs/hx-tt-tapeout.hypercubical`](proofs/hx-tt-tapeout.hypercubical); the copy recorded in hyperactivity is `lib/silicon/tt-tapeout.hypercubical` ([`tt7116-proof-module` @ `ee47748a`](https://github.com/avikj/hyperactivity/commit/ee47748a181a067f9f8e9a6aaf622c4dfdbe057d)). Log: [`kernel-check.log`](proofs/kernel-check.log); the kernel there is built from the same `src/` as hyperactivity `main` at d8306d23 (main's later commits through 599e8681 touch only `store/`), and the store root is main's root at d8306d23 plus this one module (and the regenerated `docs/kg-index.json`).
+- **Kernel-proved**: a checker (the Hyperactivity cubical kernel, 0 postulates) accepted a proof that the gate netlist equals its written specification for every input. The module in this repo is [`docs/proofs/hx-tt-tapeout.hypercubical`](proofs/hx-tt-tapeout.hypercubical); the copy recorded in hyperactivity is `lib/silicon/tt-tapeout.hypercubical` ([`tt7116-proof-module-v2` @ `b8f296b9`](https://github.com/avikj/hyperactivity/commit/b8f296b9f736fe5e58a2556a13d4c7e62b59d980)). Log: [`kernel-check.log`](proofs/kernel-check.log); the kernel there is built from the same `src/` as hyperactivity `main` (599e8681), and the store root is main's root plus this one module (and the `docs/kg-index.json` entry that lists it).
 - **SAT-equivalent**: yosys proved the RTL in `src/project.v` equal to a separately written reference model for every input. Log: [`yosys-equiv.log`](proofs/yosys-equiv.log). This is a machine proof, but it is not checked by the kernel.
 - **Exhaustive**: the RTL was simulated on every possible input and compared with a reference. Log: [`exhaustive.log`](proofs/exhaustive.log).
 
@@ -142,7 +142,7 @@ Engine 0 inputs: `op_a[0]` pair_valid, `[1]` load_en, `[2]` tag_a, `[3]` tag_b, 
 
 **In simulation.** `cd test && make` runs the cocotb test (`test/test.py`). Tiny Tapeout CI runs it on the RTL (`test`) and on the synthesized netlist (`gl_test`).
 
-**Reproduce the evidence** (repository root; needs yosys, verilator, python3, the CaDiCaL SAT solver and the drat-trim proof checker (minimality only), and a checkout of avikj/hyperactivity on branch `tt7116-proof-module` for the kernel):
+**Reproduce the evidence** (repository root; needs yosys, verilator, python3, the CaDiCaL SAT solver and the drat-trim proof checker (minimality only), and a checkout of avikj/hyperactivity on branch `tt7116-proof-module-v2` for the kernel):
 
 | Command | Produces |
 |---|---|
