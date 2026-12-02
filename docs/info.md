@@ -4,23 +4,25 @@
 
 Hyperactive Labs designs PSC-1, a personal-supercomputer architecture built from a small set of arithmetic and logic engines. **This project is not a supercomputer.** It is a 1x2-tile, 25 MHz Tiny Tapeout test vehicle that carries four engines of that architecture, so each engine can be built in silicon and measured on its own. Everything below describes this die, not the full architecture.
 
+**Area.** The die is 346.64 x 325.36 um (1x2 tiles; core 107,931 um^2). In the Tiny Tapeout GDS flow the synthesized design is about 2,330 GF180 standard cells, about 47,700 um^2 of cell area, which is about 44% of the core before placement adds buffers, tap and filler cells (about 52% at global placement). These figures come from the OpenROAD floorplan and global-placement reports in the `gds` CI job log.
+
 The four engines share one 16-byte register file, one 8-bit data bus and one 16-bit self-test (BIST) signature. A host writes operands in, reads results out, and compares them with the expected values listed here.
 
 ## Summary: what each engine computes and how it is checked
 
 Three kinds of evidence appear in this table. They are not interchangeable:
 
-- **Kernel-proved**: a checker (the Hyperactivity cubical kernel, 0 postulates) accepted a proof that the gate netlist equals its written specification for every input. The module is [`hx-tt-tapeout.hypercubical`](proofs/hx-tt-tapeout.hypercubical) (the pushed copy is [`tt7116-proof-module` @ `2698b86e`](https://github.com/avikj/hyperactivity/commit/2698b86e3a848c76fa80e33d19275bc2a371612e)). Log: [`kernel-check.log`](proofs/kernel-check.log).
+- **Kernel-proved**: a checker (the Hyperactivity cubical kernel, 0 postulates) accepted a proof that the gate netlist equals its written specification for every input. The module is [`hx-tt-tapeout.hypercubical`](proofs/hx-tt-tapeout.hypercubical) (the pushed copy is [`tt7116-proof-module` @ `8d22793b`](https://github.com/avikj/hyperactivity/commit/8d22793b27db618e4b1f2d26f60d7d571996afce)). Log: [`kernel-check.log`](proofs/kernel-check.log); the kernel there is built from the same `src/` as hyperactivity `main` (d8306d23), and the store root is main's root plus this one module.
 - **SAT-equivalent**: yosys proved the RTL in `src/project.v` equal to a separately written reference model for every input. Log: [`yosys-equiv.log`](proofs/yosys-equiv.log). This is a machine proof, but it is not checked by the kernel.
 - **Exhaustive**: the RTL was simulated on every possible input and compared with a reference. Log: [`exhaustive.log`](proofs/exhaustive.log).
 
 | Engine | What it computes | Evidence | Test count |
 |---|---|---|---|
-| **0** Interaction-net decision logic (14 NAND2 blocks, 93 gates) | For one pair of connected nodes: is the pair contradictory, erased, commuting or annihilating, may a rendezvous fire, and the interval (AND/OR/NOT) result | **Kernel-proved** (14 of 14 blocks, plus the 4-dimension conflict reduction) and **SAT-equivalent** ([kernel](proofs/kernel-check.log), [SAT](proofs/yosys-equiv.log)). Gate counts: [`nand-minimality.log`](proofs/nand-minimality.log) | 168 input rows (every input of every block); 109 kernel definitions |
+| **0** Interaction-net decision logic (14 NAND2 block types, 92 gates counted once per type) | For one pair of connected nodes: is the pair contradictory, erased, commuting or annihilating, may a rendezvous fire, and the interval (AND/OR/NOT) result | **Kernel-proved** (14 of 14 blocks, plus the 4-dimension conflict reduction) and **SAT-equivalent** ([kernel](proofs/kernel-check.log), [SAT](proofs/yosys-equiv.log)). Gate counts: [`nand-minimality.log`](proofs/nand-minimality.log) | 168 input rows (every input of every block); 109 kernel definitions |
 | **1a** BF16 palette unzipper | Rebuilds a 16-bit bfloat16 value from a 12-bit code (sign, 7 mantissa bits, 4-bit palette index) when its exponent is in the palette | **Kernel-proved** (decode is exact) and **exhaustive** through the chip pins ([kernel](proofs/kernel-check.log), [exhaustive](proofs/exhaustive.log)) | 65,536 values, 131,072 decodes, 0 failures |
 | **1b** BF16 x BF16 -> FP32 multiplier | Exact product of two bfloat16 numbers as a 32-bit float, with no rounding step. Subnormal inputs and outputs flush to zero | **Not kernel-proved.** **SAT-equivalent** to a reference model and **exhaustive** over all input pairs ([SAT](proofs/yosys-equiv.log), [exhaustive](proofs/exhaustive.log)) | 4,294,967,296 pairs, 0 failures |
 | **2** Four-lane fiber unit | For each lane, the exact set of all XOR (or AND) results of one 2-bit value from set A and one from set B | **Kernel-proved**, **SAT-equivalent** and **exhaustive** ([kernel](proofs/kernel-check.log), [SAT](proofs/yosys-equiv.log), [exhaustive](proofs/exhaustive.log)) | 512 lane cases (256 per mode), 0 failures |
-| **3** RV32I ALU | 10 RISC-V integer operations on 32-bit values | **Not kernel-proved.** **SAT-equivalent** to a reference model written from the RISC-V specification for every input ([SAT](proofs/yosys-equiv.log)) | All 2^68 (op, a, b) inputs by SAT; 3 directed cocotb checks (ADD, SUB, XOR) |
+| **3** RV32I ALU | 10 RISC-V integer operations on 32-bit values | **Not kernel-proved.** **SAT-equivalent** to a reference model written from the RISC-V specification for every input ([SAT](proofs/yosys-equiv.log)) | All 2^68 (op, a, b) inputs by SAT; plus a simulation sweep of 10^8 random operand pairs per operation and every pair from 66 corner values ([sweep](proofs/alu-sweep.log): 1,006,069,696 cases, 0 failures); 3 directed cocotb checks (ADD, SUB, XOR) |
 | Register file, read mux, BIST signature | Host interface and 16-bit self-test signature | Simulation only (cocotb RTL and gate-level) | 1 cocotb test, 5 check groups |
 
 Not proved by anything in this table: the synthesis, placement and routing that turn the RTL into a layout. Tiny Tapeout's gate-level simulation (`gl_test`) checks the synthesized netlist against the same cocotb test.
@@ -31,8 +33,8 @@ An interaction net is a graph of nodes. Two nodes joined at their principal port
 
 It has two tiles of logic over the same operand registers:
 
-- **0a (7 blocks, 33 gates)** takes one-bit tags and four 4-bit face vectors per side. It outputs eight flags (read at bank `00`, byte 0).
-- **0b (7 blocks, 60 gates)** takes two-bit tags and computes similar flags in a four-input form (bank `00`, byte 1).
+- **0a (7 block types, 33 gates)** takes one-bit tags and four 4-bit face vectors per side. It outputs eight flags (read at bank `00`, byte 0).
+- **0b (7 block types, 59 gates)** takes two-bit tags and computes similar flags in a four-input form (bank `00`, byte 1).
 
 What each block computes:
 
@@ -51,7 +53,7 @@ What each block computes:
 
 **What is not proved.** The few gates that join the blocks inside each tile (for example the `active_ok` and annihilate glue in 0a) and everything outside Engine 0 are covered by simulation and the SAT check, not by the kernel.
 
-**Gate counts.** The exhaustive minimum-size search found that 7 three-input blocks and `face_conflict4` and `era_either4` use the fewest NAND2 gates possible (3, 5, 6, 6, 4, 5, 4, 6, 7). For `demorgan_alu4`, `commute4`, `annihilate4` and `vxchg_arb4` no circuit with 8 or fewer gates exists, so their 9 gates is the exact minimum. For `tag_neq4` no circuit with 8 or fewer gates exists; it uses 11 and its true minimum is somewhere from 9 to 11 ([`nand-minimality.log`](proofs/nand-minimality.log)). Only those proven-minimal counts are claimed.
+**Gate counts.** Every one of the 14 blocks uses the fewest NAND2 gates possible: 3, 5, 6, 6, 4, 5, 4 for the seven 0a blocks and 6, 9, 7, 9, 9, 9, 10 for `face_conflict4`, `demorgan_alu4`, `era_either4`, `commute4`, `annihilate4`, `vxchg_arb4` and `tag_neq4` (92 in total). For each block and each smaller gate count, a SAT solver (CaDiCaL) shows that no NAND2 circuit of that size computes the block's truth table, and an independent checker (drat-trim) verifies the solver's refutation proof; for example, no 9-gate circuit computes `tag_neq4`. An independent exhaustive enumeration (`minnand.c`) agrees for every count up to 7 ([`nand-minimality.log`](proofs/nand-minimality.log)). Minimality counts gates inside each block only; the glue gates between blocks are not part of the claim. The counts are per block definition in `src/project.v`: each tile instantiates its face-conflict block once per dimension (4 copies), and synthesis maps the RTL to GF180 standard cells, so the counts describe the RTL netlists that the kernel and SAT proofs cover, not the cell count on the die.
 
 ## Engine 1: BF16 unzipper and multiplier
 
@@ -104,6 +106,8 @@ Values 10 to 15 behave as ADD. The result is read at bank `11`, bytes 0 to 3. Th
 
 It is **SAT-equivalent to a separately written RV32I reference model for all inputs. It is not kernel-proved.**
 
+As an independent check that does not use yosys, [`alu_sweep.cpp`](../test/exhaustive/alu_sweep.cpp) runs the verilated ALU against a C model written from the RV32I specification: for each of the 10 operations, every pair of 66 corner values (0, 1, -1, the signed extremes, all powers of two, shift amounts 31/32/33, alternating bit patterns and others) plus 10^8 pseudo-random pairs (fixed splitmix64 seed, one quarter of operands drawn from the corner set); for op codes 10 to 15, the corner pairs plus 10^6 random pairs each, expecting ADD. Result: 1,006,069,696 cases, 0 failures ([`alu-sweep.log`](proofs/alu-sweep.log)). Corrupting one case of the C model (SLTU) makes the sweep report 11,238 failures, so the comparison is live.
+
 ## BIST signature
 
 A 16-bit signature (reset value `0xA55A`) folds all engine outputs through a linear-feedback shift register each time `uio[5]` (`bist_step`) is high on a clock edge. Read it at bank `00`, bytes 2 and 3. It is checked by simulation only.
@@ -138,14 +142,15 @@ Engine 0 inputs: `op_a[0]` pair_valid, `[1]` load_en, `[2]` tag_a, `[3]` tag_b, 
 
 **In simulation.** `cd test && make` runs the cocotb test (`test/test.py`). Tiny Tapeout CI runs it on the RTL (`test`) and on the synthesized netlist (`gl_test`).
 
-**Reproduce the evidence** (repository root; needs yosys, verilator, python3 and a checkout of avikj/hyperactivity on branch `tt7116-proof-module` for the kernel):
+**Reproduce the evidence** (repository root; needs yosys, verilator, python3, the CaDiCaL SAT solver and the drat-trim proof checker (minimality only), and a checkout of avikj/hyperactivity on branch `tt7116-proof-module` for the kernel):
 
 | Command | Produces |
 |---|---|
 | `bash test/exhaustive/kernel_check.sh /path/to/hyperactivity` | [`kernel-check.log`](proofs/kernel-check.log) |
 | `bash test/exhaustive/equiv.sh` | [`yosys-equiv.log`](proofs/yosys-equiv.log) |
 | `bash test/exhaustive/run_exhaustive.sh` | [`exhaustive.log`](proofs/exhaustive.log) |
-| `python3 test/exhaustive/minimality.py --deep` | [`nand-minimality.log`](proofs/nand-minimality.log) |
+| `python3 test/exhaustive/minimality.py --cadical PATH --drat-trim PATH` (CaDiCaL and drat-trim binaries; ~20 s) | [`nand-minimality.log`](proofs/nand-minimality.log) |
+| `bash test/exhaustive/run_alu_sweep.sh` (~30 s) | [`alu-sweep.log`](proofs/alu-sweep.log) |
 | `python3 test/exhaustive/gen_proofs.py` | regenerates `docs/proofs/hx-tt-tapeout.hypercubical` |
 
 ## External hardware
