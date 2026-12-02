@@ -427,21 +427,20 @@ hx-tt-meta-inet-vxchg-arb4-correct false false false false = refl
 
 
 -- 2-bit agent tags differ
--- ports: w0,w1=tag_a w2,w3=tag_b; 11 NAND2 gates
+-- ports: w0,w1=tag_a w2,w3=tag_b; 10 NAND2 gates
 hx-tt-meta-inet-tag-neq4-net : Bool → Bool → Bool → Bool → Bool
 hx-tt-meta-inet-tag-neq4-net w0 w1 w2 w3 =
-  let w4 = hx-tt-nand w0 w2
-      w5 = hx-tt-nand w0 w4
-      w6 = hx-tt-nand w2 w4
-      w7 = hx-tt-nand w1 w3
-      w8 = hx-tt-nand w1 w7
-      w9 = hx-tt-nand w3 w7
-      w10 = hx-tt-nand w5 w8
-      w11 = hx-tt-nand w10 w10
-      w12 = hx-tt-nand w6 w9
-      w13 = hx-tt-nand w12 w12
-      w14 = hx-tt-nand w11 w13
-  in w14
+  let w4 = hx-tt-nand w1 w3
+      w5 = hx-tt-nand w1 w4
+      w6 = hx-tt-nand w2 w5
+      w7 = hx-tt-nand w3 w4
+      w8 = hx-tt-nand w5 w6
+      w9 = hx-tt-nand w0 w7
+      w10 = hx-tt-nand w8 w9
+      w11 = hx-tt-nand w7 w9
+      w12 = hx-tt-nand w6 w11
+      w13 = hx-tt-nand w10 w12
+  in w13
 
 hx-tt-meta-inet-tag-neq4-spec : Bool → Bool → Bool → Bool → Bool
 hx-tt-meta-inet-tag-neq4-spec w0 w1 w2 w3 = (hx-tt-or (hx-tt-xor w0 w2) (hx-tt-xor w1 w3))

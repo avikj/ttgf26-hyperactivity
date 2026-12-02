@@ -126,18 +126,17 @@ module hx_meta_inet_vxchg_arb4(input wire w0, input wire w1, input wire w2, inpu
   assign y = w12;
 endmodule
 module hx_meta_inet_tag_neq4(input wire w0, input wire w1, input wire w2, input wire w3, output wire y);
-  wire w4 = ~(w0 & w2);
-  wire w5 = ~(w0 & w4);
-  wire w6 = ~(w2 & w4);
-  wire w7 = ~(w1 & w3);
-  wire w8 = ~(w1 & w7);
-  wire w9 = ~(w3 & w7);
-  wire w10 = ~(w5 & w8);
-  wire w11 = ~(w10 & w10);
-  wire w12 = ~(w6 & w9);
-  wire w13 = ~(w12 & w12);
-  wire w14 = ~(w11 & w13);
-  assign y = w14;
+  wire w4 = ~(w1 & w3);
+  wire w5 = ~(w1 & w4);
+  wire w6 = ~(w2 & w5);
+  wire w7 = ~(w3 & w4);
+  wire w8 = ~(w5 & w6);
+  wire w9 = ~(w0 & w7);
+  wire w10 = ~(w8 & w9);
+  wire w11 = ~(w7 & w9);
+  wire w12 = ~(w6 & w11);
+  wire w13 = ~(w10 & w12);
+  assign y = w13;
 endmodule
 
 module hx_inet_opt_tile (
