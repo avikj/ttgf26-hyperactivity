@@ -1,0 +1,18 @@
+# python3 test/exhaustive/minimality.py --deep   (2026-12-01; 13 min wall clock on 8 cores, 66 CPU-minutes)
+design: src/project.v; search source: test/exhaustive/minnand.c
+block                      in RTL gates  result
+hx_opt_face_conflict        3         3  exact minimum = 3 (RTL is minimal)
+hx_opt_demorgan_mux         3         5  exact minimum = 5 (RTL is minimal)
+hx_opt_commute              3         6  exact minimum = 6 (RTL is minimal)
+hx_opt_era_prune            3         6  exact minimum = 6 (RTL is minimal)
+hx_opt_gals_clk_en          3         4  exact minimum = 4 (RTL is minimal)
+hx_opt_vxchg_fire           3         5  exact minimum = 5 (RTL is minimal)
+hx_opt_xor2_vxchg           3         4  exact minimum = 4 (RTL is minimal)
+hx_meta_cub_face_conflict4  4         6  exact minimum = 6 (RTL is minimal)
+hx_meta_cub_demorgan_alu4   4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
+hx_meta_inet_era_either4    4         7  exact minimum = 7 (RTL is minimal)
+hx_meta_inet_commute4       4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
+hx_meta_inet_annihilate4    4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
+hx_meta_inet_vxchg_arb4     4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
+hx_meta_inet_tag_neq4       4        11  no NAND2 circuit with <= 8 gates exists; RTL uses 11 (minimum in 9..11)
+total NAND2 gates in Engine 0: 93
