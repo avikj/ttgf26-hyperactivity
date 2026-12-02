@@ -1,0 +1,21 @@
+# bash test/exhaustive/equiv.sh   (2026-12-01)
+yosys: Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+design: src/project.v sha256 4e16bf60779e476b
+hx_opt_face_conflict           == spec_hx_opt_face_conflict    EQUIVALENT
+hx_opt_demorgan_mux            == spec_hx_opt_demorgan_mux     EQUIVALENT
+hx_opt_commute                 == spec_hx_opt_commute          EQUIVALENT
+hx_opt_era_prune               == spec_hx_opt_era_prune        EQUIVALENT
+hx_opt_gals_clk_en             == spec_hx_opt_gals_clk_en      EQUIVALENT
+hx_opt_vxchg_fire              == spec_hx_opt_vxchg_fire       EQUIVALENT
+hx_opt_xor2_vxchg              == spec_hx_opt_xor2_vxchg       EQUIVALENT
+hx_meta_cub_face_conflict4     == spec_hx_meta_cub_face_conflict4 EQUIVALENT
+hx_meta_cub_demorgan_alu4      == spec_hx_meta_cub_demorgan_alu4 EQUIVALENT
+hx_meta_inet_era_either4       == spec_hx_meta_inet_era_either4 EQUIVALENT
+hx_meta_inet_commute4          == spec_hx_meta_inet_commute4   EQUIVALENT
+hx_meta_inet_annihilate4       == spec_hx_meta_inet_annihilate4 EQUIVALENT
+hx_meta_inet_vxchg_arb4        == spec_hx_meta_inet_vxchg_arb4 EQUIVALENT
+hx_meta_inet_tag_neq4          == spec_hx_meta_inet_tag_neq4   EQUIVALENT
+hx_psc1_fiber_unit             == spec_fiber_unit              EQUIVALENT
+hx_psc1_bf16_mul_fp32          == ref_bf16_mul_fp32            EQUIVALENT
+hx_rv32i_alu10                 == ref_rv32i_alu                EQUIVALENT
+negative control: corrupted ALU (SRA -> SRL)       REJECTED (as required)

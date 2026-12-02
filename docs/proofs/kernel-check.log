@@ -1,0 +1,45 @@
+# bash test/exhaustive/kernel_check.sh <hyperactivity checkout>   (2026-12-02, cold run: no cached forms/computing objects in the store)
+# kernel: build/cubical built from avikj/hyperactivity src/ identical to main 599e8681 (git tree of src/ 94d86f95, Makefile blob d858ba26; the five main commits after d8306d23 change only store/)
+# store:  root c7bb29cd = hyperactivity main's root 10b03e1b (main @ 599e8681) plus lib/silicon/tt-tapeout.hypercubical -> module e767cc3b, and the docs/kg-index.json line pointing at the index that now lists it.
+#         This is store/ROOT/root on branch tt7116-proof-module-v2 @ b8f296b9 (based on main 599e8681).
+#         The modules the proof imports (lib/silicon/{inet,graph,arith,clock,physics}): lib/silicon/arith changed on main since d8306d23; the check below was run against main's current arith.
+kernel source: git tree of src/ = 94d86f95c05c1acb566ddaeed71b4427650a2af3; build/cubical sha256 916fe26635b94c03
+store root:    c7bb29cd4c7403cd87cedf0861ec7f4047db83a9e7552327a6f02683a37c055d   module: e767cc3b7b3e8c27f650b37d5e1b6f8fd13f2fc90d383a05debc0ee7649b8983
+proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 e90dbe0efcd3539c  (109 definitions)
+
+== kernel check (the file is loaded in place of the store's copy of lib/silicon/tt-tapeout.hypercubical)
+985 passed, 0 failed; 112073106 interaction steps performed; 665773 cells live; 17959 payloads live
+
+== trusted surface: every postulate and primitive in scope
+    dfix (primitive, tick)
+    pfix (primitive, tick)
+    forceκ (primitive)
+    def-code (primitive)
+    def-type-code (primitive)
+    data-type-code (primitive)
+    def-source (primitive)
+    code-norm-at (primitive)
+    code-conv-at (primitive)
+    con-nfields (primitive)
+    con-recs (primitive)
+    data-higher (primitive)
+    data-shape (primitive)
+    data-nctors (primitive)
+    codata-recs (primitive)
+    code-map (primitive)
+    code-shift (primitive)
+    code-unshift (primitive)
+    rule-rewrite (primitive)
+    rules-orient (primitive)
+    postulates: 0 (every entry is a kernel primitive)
+
+== negative control: corrupt one gate of face_conflict (nand -> and); the check must fail
+    FAIL: checks hx-tt-opt-face-conflict-correct   [9163 steps]
+    FAIL: checks hx-tt-opt-fc-dim   [20959 steps]
+    FAIL: checks hx-tt-opt-conflict-sound
+    FAIL: checks hx-tt-opt-conflict-prunes
+981 passed, 4 failed; 206456 interaction steps performed; 10987 cells live; 135 payloads live
+
+real	0m32.188s
+user	0m21.374s
+sys	0m3.448s
