@@ -1,8 +1,8 @@
 project:
-  title:        "Hyperactivity PSC-1 + Cubical INet 4-Engine ASIC"
+  title:        "Hyperactivity PSC-1 4-Engine Test Vehicle"
   author:       "Avik Jain (Hyperactive Labs, Inc.)"
   discord:      ""
-  description:  "4-engine kernel-proved superoptimized Cubical INet + BF16xBF16->FP32 + Fiber + RV32I SoC"
+  description:  "PSC-1 test vehicle: interaction-net logic, BF16 unzipper + exact multiplier, fiber unit, RV32I ALU"
   language:     "Verilog"
   clock_hz:     25000000
   tiles:        "1x2"

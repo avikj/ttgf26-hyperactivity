@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Avik Jain / Hyperactive Labs, Inc.
 // SPDX-License-Identifier: Apache-2.0
-// Mechanically compiled from lib/silicon/hx-tt-tapeout.hypercubical (0 postulates).
+// Engine 0 gate netlists are transcribed into avikj/hyperactivity lib/silicon/hx-tt-tapeout.hypercubical,
+// where the kernel checks each one against its specification (0 postulates). Evidence: docs/proofs/.
 `default_nettype none
 
 module hx_opt_face_conflict(input wire w0, input wire w1, input wire w2, output wire y);
@@ -49,22 +50,6 @@ module hx_opt_vxchg_fire(input wire w0, input wire w1, input wire w2, output wir
   wire w6 = ~(w4 & w5);
   wire w7 = ~(w6 & w6);
   assign y = w7;
-endmodule
-module hx_opt_aux_mux2(input wire w0, input wire w1, input wire w2, output wire y);
-  wire w3 = ~(w0 & w2);
-  wire w4 = ~(w0 & w3);
-  wire w5 = ~(w1 & w2);
-  wire w6 = ~(w4 & w5);
-  assign y = w6;
-endmodule
-module hx_opt_maj3_carry(input wire w0, input wire w1, input wire w2, output wire y);
-  wire w3 = ~(w0 & w0);
-  wire w4 = ~(w0 & w1);
-  wire w5 = ~(w1 & w1);
-  wire w6 = ~(w3 & w5);
-  wire w7 = ~(w2 & w6);
-  wire w8 = ~(w4 & w7);
-  assign y = w8;
 endmodule
 module hx_opt_xor2_vxchg(input wire w0, input wire w1, input wire w2, output wire y);
   wire w3 = ~(w0 & w1);
@@ -123,7 +108,6 @@ module hx_meta_inet_annihilate4(input wire w0, input wire w1, input wire w2, inp
   wire w7 = ~(w5 & w0);
   wire w8 = ~(w6 & w4);
   wire w9 = ~(w8 & w5);
-  wire w10 = ~(w1 & w2);
   wire w11 = ~(w6 & w7);
   wire w12 = ~(w9 & w11);
   wire w13 = ~(w12 & w12);
@@ -309,7 +293,7 @@ module tt_um_avikj_hyperactivity (
   wire       step_en = uio_in[5];
   wire [1:0] rd_bank = uio_in[7:6];
 
-  // Engine 0a: HyperINet-Opt (9 superoptimized 3-in NAND2 blocks)
+  // Engine 0a: HyperINet-Opt (7 exhaustively minimal 3-input NAND2 blocks)
   wire [7:0] inet_flags;
   hx_inet_opt_tile u_inet (
     .pair_valid(op_a[0]), .load_en(op_a[1]), .tag_a(op_a[2]), .tag_b(op_a[3]),
@@ -321,7 +305,7 @@ module tt_um_avikj_hyperactivity (
     .out_vx_next(inet_flags[6]), .out_iv_res(inet_flags[7])
   );
 
-  // Engine 0b: HyperMeta-INet (7 GPU-superoptimized 4-in NAND2 blocks)
+  // Engine 0b: HyperMeta-INet (7 superoptimized 4-input NAND2 blocks)
   wire [7:0] meta_flags;
   assign meta_flags[7] = 1'b0;
   hx_meta_inet_tile u_meta (
@@ -333,7 +317,7 @@ module tt_um_avikj_hyperactivity (
     .out_commute(meta_flags[3]), .out_annihilate(meta_flags[4]), .out_vx_arb(meta_flags[5]), .out_iv(meta_flags[6])
   );
 
-  // Engine 1: PSC-1 1-Cycle 12b->16b Lossless BF16 Unzipper + Exact BF16xBF16->FP32
+  // Engine 1: PSC-1 palette BF16 unzipper (12-bit code for palette-hit exponents) + exact BF16xBF16->FP32 multiplier (no rounding; subnormals flush to zero)
   reg [7:0] pal_exp;
   always @(*) begin
     case (zip_meta[3:0])
@@ -354,7 +338,7 @@ module tt_um_avikj_hyperactivity (
   wire [15:0] fiber_y;
   hx_psc1_fiber_unit u_fib (.op_and(ctrl[4]), .a_vec(op_a[15:0]), .b_vec(op_b[15:0]), .y_vec(fiber_y));
 
-  // Engine 3: Universally-Proved 10-Op 32-bit RV32I ALU
+  // Engine 3: 10-op 32-bit RV32I ALU (SAT-equivalent to the RV32I reference in test/exhaustive)
   wire [31:0] alu_y;
   hx_rv32i_alu10 u_alu (.op(ctrl[3:0]), .a(op_a), .b(op_b), .y(alu_y));
 
