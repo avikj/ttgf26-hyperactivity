@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Kernel check of docs/proofs/hx-tt-tapeout.hypercubical with the hyperactivity checker.
 # Usage (repo root): bash test/exhaustive/kernel_check.sh /path/to/hyperactivity
-#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module @ 8d22793b or later),
+#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module @ 6e02dc69 or later),
 #   which supplies the kernel (src/) and lib/silicon/inet.hypercubical that the module imports.
 # Prints the pass/fail count, the trusted surface (#trusted), and a negative control (a corrupted gate must fail).
 set -euo pipefail
 HX=$(cd "${1:?usage: kernel_check.sh /path/to/hyperactivity}" && pwd)
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 P=$HERE/docs/proofs/hx-tt-tapeout.hypercubical
-M=lib/silicon/hx-tt-tapeout.hypercubical
+M=lib/silicon/tt-tapeout.hypercubical
 cd "$HX"
 [ -x build/cubical ] || make build/cubical >/dev/null
 T=$(mktemp -d)

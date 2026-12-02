@@ -1,13 +1,13 @@
 # bash test/exhaustive/kernel_check.sh <hyperactivity checkout>   (2026-12-01, cold run: no cached forms/computing objects in the store)
 # kernel: build/cubical built from avikj/hyperactivity src/ identical to current main d8306d23 (git tree of src/ 94d86f95, Makefile blob d858ba26)
-# store:  root 4dadaa7c = main's root bfd3635a plus exactly one line (lib/silicon/hx-tt-tapeout.hypercubical -> module 87144104).
-#         This is store/ROOT/root on branch tt7116-proof-module @ 8d22793b. Main has not moved since the branch was cut;
-#         the modules the proof imports (lib/silicon/{inet,graph,arith,clock,physics}) have the same hashes in main's root and in 4dadaa7c.
+# store:  root 82283ee9 = main's root bfd3635a plus exactly one line (lib/silicon/tt-tapeout.hypercubical -> module e767cc3b).
+#         This is store/ROOT/root on branch tt7116-proof-module @ 6e02dc69. Main has not moved;
+#         the modules the proof imports (lib/silicon/{inet,graph,arith,clock,physics}) have the same hashes in main's root and in 82283ee9.
 kernel source: git tree of src/ = 94d86f95c05c1acb566ddaeed71b4427650a2af3; build/cubical sha256 916fe26635b94c03
-store root:    4dadaa7cffc23a1e923e6498f8ce51ee58a43915e0962a6b4dd2e3877ec37bd5   module: 87144104ece320d4c512f3f544e6ed70f9a2b1b0c1be4e0bdead989946b51092
-proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 77e66a0041319670  (109 definitions)
+store root:    82283ee9878129e91c5e7745eab851b4242b505fd1f14dd5b11e8e224e981d67   module: e767cc3b7b3e8c27f650b37d5e1b6f8fd13f2fc90d383a05debc0ee7649b8983
+proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 e90dbe0efcd3539c  (109 definitions)
 
-== kernel check (the file is loaded in place of the store's copy of lib/silicon/hx-tt-tapeout.hypercubical)
+== kernel check (the file is loaded in place of the store's copy of lib/silicon/tt-tapeout.hypercubical)
 985 passed, 0 failed; 112094675 interaction steps performed; 665877 cells live; 17969 payloads live
 
 == trusted surface: every postulate and primitive in scope
@@ -40,6 +40,6 @@ proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 77e66a0041319670  
     FAIL: checks hx-tt-opt-conflict-prunes
 981 passed, 4 failed; 206456 interaction steps performed; 10987 cells live; 135 payloads live
 
-real	0m25.863s
-user	0m21.330s
-sys	0m4.334s
+real	0m22.450s
+user	0m20.680s
+sys	0m1.276s
