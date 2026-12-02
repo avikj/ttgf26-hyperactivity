@@ -1,0 +1,34 @@
+# bash test/exhaustive/run_exhaustive.sh   (2026-12-01, about 2 minutes)
+verilator: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
+design: src/project.v sha256 e8370d27c800a83e
+
+== Engine 1 multiplier: all 2^32 bfloat16 pairs
+pairs checked:                         4294967296
+bit-identical to IEEE-754 binary32:    4063008352
+canonical quiet NaN (IEEE gives NaN):  33228796
+differ from IEEE only by FTZ/DAZ:      198730148
+failures:                              0
+
+== Engine 1 unzipper: all 65,536 bfloat16 values through the pins
+bfloat16 values:                 65536
+decodes checked (slot + escape): 131072
+exact reconstructions:           131072
+failures:                        0
+
+== Engine 0 / Engine 2 truth tables and fiber image (Python)
+hx_opt_face_conflict         inputs=3 gates= 3  truth table == spec  (no dead gates)
+hx_opt_demorgan_mux          inputs=3 gates= 5  truth table == spec  (no dead gates)
+hx_opt_commute               inputs=3 gates= 6  truth table == spec  (no dead gates)
+hx_opt_era_prune             inputs=3 gates= 6  truth table == spec  (no dead gates)
+hx_opt_gals_clk_en           inputs=3 gates= 4  truth table == spec  (no dead gates)
+hx_opt_vxchg_fire            inputs=3 gates= 5  truth table == spec  (no dead gates)
+hx_opt_xor2_vxchg            inputs=3 gates= 4  truth table == spec  (no dead gates)
+hx_meta_cub_face_conflict4   inputs=4 gates= 6  truth table == spec  (no dead gates)
+hx_meta_cub_demorgan_alu4    inputs=4 gates= 9  truth table == spec  (no dead gates)
+hx_meta_inet_era_either4     inputs=4 gates= 7  truth table == spec  (no dead gates)
+hx_meta_inet_commute4        inputs=4 gates= 9  truth table == spec  (no dead gates)
+hx_meta_inet_annihilate4     inputs=4 gates= 9  truth table == spec  (no dead gates)
+hx_meta_inet_vxchg_arb4      inputs=4 gates= 9  truth table == spec  (no dead gates)
+hx_meta_inet_tag_neq4        inputs=4 gates=11  truth table == spec  (no dead gates)
+fiber lane: RTL text == transcription == set image (512/512)
+wrote docs/proofs/hx-tt-tapeout.hypercubical, test/exhaustive/spec_blocks.v

@@ -1,0 +1,38 @@
+# bash test/exhaustive/kernel_check.sh <hyperactivity checkout>   (2026-12-01)
+# kernel: build/cubical built from avikj/hyperactivity src/ at 844de4d8; the commits after it up to main d8306d23 change only store/ objects (no src/ change)
+# store: main's store plus the module and text objects of branch tt7116-proof-module (module 84704175)
+hyperactivity: 844de4d8 + tt7116-proof-module objects
+proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 39baab2b6757a505  (109 definitions)
+
+== kernel check (the file is loaded in place of the store's copy of lib/silicon/hx-tt-tapeout.hypercubical)
+985 passed, 0 failed; 0 interaction steps performed; 0 cells live; 0 payloads live
+
+== trusted surface: every postulate and primitive in scope
+    dfix (primitive, tick)
+    pfix (primitive, tick)
+    forceκ (primitive)
+    def-code (primitive)
+    def-type-code (primitive)
+    data-type-code (primitive)
+    def-source (primitive)
+    code-norm-at (primitive)
+    code-conv-at (primitive)
+    con-nfields (primitive)
+    con-recs (primitive)
+    data-higher (primitive)
+    data-shape (primitive)
+    data-nctors (primitive)
+    codata-recs (primitive)
+    code-map (primitive)
+    code-shift (primitive)
+    code-unshift (primitive)
+    rule-rewrite (primitive)
+    rules-orient (primitive)
+    postulates: 0 (every entry is a kernel primitive)
+
+== negative control: corrupt one gate of face_conflict (nand -> and); the check must fail
+    FAIL: checks hx-tt-opt-face-conflict-correct   [store]
+    FAIL: checks hx-tt-opt-fc-dim   [store]
+    FAIL: checks hx-tt-opt-conflict-sound
+    FAIL: checks hx-tt-opt-conflict-prunes
+981 passed, 4 failed; 137105 interaction steps performed; 10255 cells live; 121 payloads live
