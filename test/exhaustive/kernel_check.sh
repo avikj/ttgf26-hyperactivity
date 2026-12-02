@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kernel check of docs/proofs/hx-tt-tapeout.hypercubical with the hyperactivity checker.
 # Usage (repo root): bash test/exhaustive/kernel_check.sh /path/to/hyperactivity
-#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module @ 2698b86e or later),
+#   /path/to/hyperactivity: a checkout of avikj/hyperactivity (branch tt7116-proof-module @ 8d22793b or later),
 #   which supplies the kernel (src/) and lib/silicon/inet.hypercubical that the module imports.
 # Prints the pass/fail count, the trusted surface (#trusted), and a negative control (a corrupted gate must fail).
 set -euo pipefail
@@ -12,7 +12,8 @@ M=lib/silicon/hx-tt-tapeout.hypercubical
 cd "$HX"
 [ -x build/cubical ] || make build/cubical >/dev/null
 T=$(mktemp -d)
-echo "hyperactivity: $(git -C "$HX" rev-parse --short=8 HEAD 2>/dev/null || echo unknown)   store root: $(cat store/ROOT/root)"
+echo "kernel source: git tree of src/ = $(git -C "$HX" rev-parse HEAD:src 2>/dev/null || echo unknown); build/cubical sha256 $(sha256sum build/cubical | cut -c1-16)"
+echo "store root:    $(cat store/ROOT/root)   module: $(./build/cubical --head $M 2>/dev/null | tail -1)"
 echo "proof file:    docs/proofs/hx-tt-tapeout.hypercubical  sha256 $(sha256sum "$P" | cut -c1-16)  ($(grep -c '^hx-tt-.* : ' "$P") definitions)"
 echo; echo "== kernel check (the file is loaded in place of the store's copy of $M)"
 ./build/cubical --with $M "$P" $M 2>&1 | tail -3

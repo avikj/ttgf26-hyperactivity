@@ -1,18 +1,53 @@
-# python3 test/exhaustive/minimality.py --deep   (2026-12-01; 13 min wall clock on 8 cores, 66 CPU-minutes)
-design: src/project.v; search source: test/exhaustive/minnand.c
-block                      in RTL gates  result
-hx_opt_face_conflict        3         3  exact minimum = 3 (RTL is minimal)
-hx_opt_demorgan_mux         3         5  exact minimum = 5 (RTL is minimal)
-hx_opt_commute              3         6  exact minimum = 6 (RTL is minimal)
-hx_opt_era_prune            3         6  exact minimum = 6 (RTL is minimal)
-hx_opt_gals_clk_en          3         4  exact minimum = 4 (RTL is minimal)
-hx_opt_vxchg_fire           3         5  exact minimum = 5 (RTL is minimal)
-hx_opt_xor2_vxchg           3         4  exact minimum = 4 (RTL is minimal)
-hx_meta_cub_face_conflict4  4         6  exact minimum = 6 (RTL is minimal)
-hx_meta_cub_demorgan_alu4   4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
-hx_meta_inet_era_either4    4         7  exact minimum = 7 (RTL is minimal)
-hx_meta_inet_commute4       4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
-hx_meta_inet_annihilate4    4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
-hx_meta_inet_vxchg_arb4     4         9  no NAND2 circuit with <= 8 gates exists, so the RTL's 9 gates is the exact minimum
-hx_meta_inet_tag_neq4       4        11  no NAND2 circuit with <= 8 gates exists; RTL uses 11 (minimum in 9..11)
-total NAND2 gates in Engine 0: 93
+# python3 test/exhaustive/minimality.py --cadical <cadical> --drat-trim <drat-trim>   (2026-12-01)
+# SAT solver: CaDiCaL 3.1.0 (git e4d9bd9); proof checker: drat-trim (git 2e3b2dc). For each block and each k below its minimum, the
+# encoding 'some circuit of k NAND2 gates computes this truth table' is UNSAT and the solver's DRAT refutation is checked by drat-trim.
+# At the minimum the SAT model is decoded and re-simulated on every input row. The minnand.c enumeration (independent code) is run to k<=7.
+design: src/project.v   SAT: CaDiCaL + drat-trim (every UNSAT certified)   cross-check: minnand.c enumeration
+block                        in RTL min  UNSAT certificates (k=1..min-1)  enumeration cross-check
+hx_opt_face_conflict          3   3   3  2 verified, largest      378 bytes   min=3    agrees
+hx_opt_demorgan_mux           3   5   5  4 verified, largest     2032 bytes   min=5    agrees
+hx_opt_commute                3   6   6  5 verified, largest     6399 bytes   min=6    agrees
+hx_opt_era_prune              3   6   6  5 verified, largest     6066 bytes   min=6    agrees
+hx_opt_gals_clk_en            3   4   4  3 verified, largest      968 bytes   min=4    agrees
+hx_opt_vxchg_fire             3   5   5  4 verified, largest     2358 bytes   min=5    agrees
+hx_opt_xor2_vxchg             3   4   4  3 verified, largest     1028 bytes   min=4    agrees
+hx_meta_cub_face_conflict4    4   6   6  5 verified, largest    11913 bytes   min=6    agrees
+hx_meta_cub_demorgan_alu4     4   9   9  8 verified, largest  1891076 bytes   min>7    agrees
+hx_meta_inet_era_either4      4   7   7  6 verified, largest   107556 bytes   min=7    agrees
+hx_meta_inet_commute4         4   9   9  8 verified, largest  1141696 bytes   min>7    agrees
+hx_meta_inet_annihilate4      4   9   9  8 verified, largest   848035 bytes   min>7    agrees
+hx_meta_inet_vxchg_arb4       4   9   9  8 verified, largest  1107500 bytes   min>7    agrees
+hx_meta_inet_tag_neq4         4  10  10  9 verified, largest  6025124 bytes   min>7    agrees
+total NAND2 gates in Engine 0: 92
+every block uses exactly its minimum number of NAND2 gates
+
+real	0m19.597s
+user	1m27.719s
+sys	0m2.391s
+
+## detail: hx_meta_inet_tag_neq4 (python3 test/exhaustive/nand_exact.py 4 7bde 10 --cadical <cadical> --drat-trim <drat-trim>; truth table 0x7bde = [x1x0 != x3x2], bit r = output on input row r)
+k= 1  UNSAT  (26 vars, 233 clauses, 0.0s)  DRAT proof 62 bytes: drat-trim VERIFIED (0.1s)
+k= 2  UNSAT  (57 vars, 627 clauses, 0.0s)  DRAT proof 751 bytes: drat-trim VERIFIED (0.1s)
+k= 3  UNSAT  (94 vars, 1245 clauses, 0.0s)  DRAT proof 2025 bytes: drat-trim VERIFIED (0.0s)
+k= 4  UNSAT  (138 vars, 2135 clauses, 0.0s)  DRAT proof 3966 bytes: drat-trim VERIFIED (0.0s)
+k= 5  UNSAT  (190 vars, 3345 clauses, 0.0s)  DRAT proof 8048 bytes: drat-trim VERIFIED (0.1s)
+k= 6  UNSAT  (251 vars, 4923 clauses, 0.0s)  DRAT proof 68890 bytes: drat-trim VERIFIED (0.1s)
+k= 7  UNSAT  (322 vars, 6917 clauses, 0.0s)  DRAT proof 273295 bytes: drat-trim VERIFIED (0.1s)
+k= 8  UNSAT  (404 vars, 9375 clauses, 0.2s)  DRAT proof 1623529 bytes: drat-trim VERIFIED (0.2s)
+k= 9  UNSAT  (498 vars, 12345 clauses, 0.7s)  DRAT proof 6025124 bytes: drat-trim VERIFIED (0.6s)
+k=10  SAT    (605 vars, 15875 clauses, 0.6s)  circuit verified on all 16 rows:
+         g0 = NAND(x1, x3)
+         g1 = NAND(x1, g0)
+         g2 = NAND(x2, g1)
+         g3 = NAND(x3, g0)
+         g4 = NAND(g1, g2)
+         g5 = NAND(x0, g3)
+         g6 = NAND(g4, g5)
+         g7 = NAND(g3, g5)
+         g8 = NAND(g2, g7)
+         g9 = NAND(g6, g8)
+minimum = 10
+
+real	0m2.879s
+user	0m2.579s
+sys	0m0.302s
