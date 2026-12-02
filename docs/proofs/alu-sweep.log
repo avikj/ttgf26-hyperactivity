@@ -1,0 +1,23 @@
+# bash test/exhaustive/run_alu_sweep.sh   (2026-12-01, about 30 seconds)
+verilator: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
+design: src/project.v sha256 4e16bf60779e476b
+testbench: test/exhaustive/alu_sweep.cpp sha256 a8ee761135faabb9
+corner set: 66 values; seed 0x7116a1d5eed
+op           random pairs corner pairs  failures
+ADD             100000000         4356         0
+SUB             100000000         4356         0
+XOR             100000000         4356         0
+OR              100000000         4356         0
+AND             100000000         4356         0
+SLL             100000000         4356         0
+SRL             100000000         4356         0
+SRA             100000000         4356         0
+SLT             100000000         4356         0
+SLTU            100000000         4356         0
+op10(ADD)         1000000         4356         0
+op11(ADD)         1000000         4356         0
+op12(ADD)         1000000         4356         0
+op13(ADD)         1000000         4356         0
+op14(ADD)         1000000         4356         0
+op15(ADD)         1000000         4356         0
+total cases: 1006069696   failures: 0

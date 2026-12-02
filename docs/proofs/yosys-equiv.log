@@ -1,6 +1,6 @@
 # bash test/exhaustive/equiv.sh   (2026-12-01)
 yosys: Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
-design: src/project.v sha256 e8370d27c800a83e
+design: src/project.v sha256 4e16bf60779e476b
 hx_opt_face_conflict           == spec_hx_opt_face_conflict    EQUIVALENT
 hx_opt_demorgan_mux            == spec_hx_opt_demorgan_mux     EQUIVALENT
 hx_opt_commute                 == spec_hx_opt_commute          EQUIVALENT

@@ -1,6 +1,6 @@
 # bash test/exhaustive/run_exhaustive.sh   (2026-12-01, about 2 minutes)
 verilator: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
-design: src/project.v sha256 e8370d27c800a83e
+design: src/project.v sha256 4e16bf60779e476b
 
 == Engine 1 multiplier: all 2^32 bfloat16 pairs
 pairs checked:                         4294967296
@@ -29,6 +29,6 @@ hx_meta_inet_era_either4     inputs=4 gates= 7  truth table == spec  (no dead ga
 hx_meta_inet_commute4        inputs=4 gates= 9  truth table == spec  (no dead gates)
 hx_meta_inet_annihilate4     inputs=4 gates= 9  truth table == spec  (no dead gates)
 hx_meta_inet_vxchg_arb4      inputs=4 gates= 9  truth table == spec  (no dead gates)
-hx_meta_inet_tag_neq4        inputs=4 gates=11  truth table == spec  (no dead gates)
+hx_meta_inet_tag_neq4        inputs=4 gates=10  truth table == spec  (no dead gates)
 fiber lane: RTL text == transcription == set image (512/512)
 wrote docs/proofs/hx-tt-tapeout.hypercubical, test/exhaustive/spec_blocks.v
